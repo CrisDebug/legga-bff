@@ -91,8 +91,8 @@ public class SecurityConfig {
          * En desarrollo se permiten determinadas operaciones
          * para facilitar las pruebas desde Angular.
          *
-         * En producción se mantienen las rutas protegidas
-         * mediante autenticación.
+         * En producción las rutas protegidas requieren
+         * autenticación.
          */
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http)
@@ -108,8 +108,6 @@ public class SecurityConfig {
                                 // ----------------------------------
                                 // PROTECCIÓN CSRF
                                 // ----------------------------------
-                                // CSRF permanece habilitado globalmente.
-                                // Solo se excluyen endpoints específicos.
                                 .csrf(csrf -> {
 
                                         // Exclusión para endpoints de monitoreo.
@@ -164,7 +162,17 @@ public class SecurityConfig {
                                                                 // Cargar documento.
                                                                 request -> "POST".equals(request.getMethod())
                                                                                 && "/api/v1/documentos".equals(
-                                                                                                request.getServletPath()));
+                                                                                                request.getServletPath()),
+
+                                                                // Actualizar nombre visible del documento.
+                                                                request -> "PATCH".equals(request.getMethod())
+                                                                                && request.getServletPath().matches(
+                                                                                                "/api/v1/documentos/[^/]+/nombre"),
+
+                                                                // Desvincular documento del legajo.
+                                                                request -> "PATCH".equals(request.getMethod())
+                                                                                && request.getServletPath().matches(
+                                                                                                "/api/v1/documentos/[^/]+/desvincular"));
                                         }
                                 })
 
@@ -193,7 +201,9 @@ public class SecurityConfig {
                                                                 "/api/v1/categorias",
                                                                 "/api/v1/categorias/**",
                                                                 "/api/v1/documentos",
-                                                                "/api/v1/documentos/**")
+                                                                "/api/v1/documentos/**",
+                                                                "/api/v1/auditoria",
+                                                                "/api/v1/auditoria/**")
                                                                 .permitAll();
 
                                                 // Creación de legajos y categorías.
@@ -241,6 +251,18 @@ public class SecurityConfig {
                                                 auth.requestMatchers(
                                                                 HttpMethod.POST,
                                                                 "/api/v1/documentos")
+                                                                .permitAll();
+
+                                                // Actualizar nombre visible del documento.
+                                                auth.requestMatchers(
+                                                                HttpMethod.PATCH,
+                                                                "/api/v1/documentos/*/nombre")
+                                                                .permitAll();
+
+                                                // Desvincular documento del legajo.
+                                                auth.requestMatchers(
+                                                                HttpMethod.PATCH,
+                                                                "/api/v1/documentos/*/desvincular")
                                                                 .permitAll();
 
                                         } else {

@@ -62,6 +62,16 @@ public class DocumentoController {
     }
 
     // =========================================================
+    // CONSULTAR TODOS LOS DOCUMENTOS
+    // =========================================================
+
+    @GetMapping
+    public List<Map<String, Object>> listarTodos() {
+
+        return documentoClient.listarTodos();
+    }
+
+    // =========================================================
     // CONSULTAR DOCUMENTOS DE UN LEGAJO
     // =========================================================
 
@@ -89,9 +99,46 @@ public class DocumentoController {
 
     @GetMapping("/{id}/descarga")
     public Map<String, Object> generarEnlaceDescarga(
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            HttpServletRequest request) {
 
-        return documentoClient.generarEnlaceDescarga(id);
+        EasyAuthIdentity identity = obtenerIdentidad(request);
+
+        return documentoClient.generarEnlaceDescarga(id, identity);
+    }
+
+    // =========================================================
+    // ACTUALIZAR NOMBRE VISIBLE
+    // =========================================================
+
+    @PatchMapping("/{id}/nombre")
+    public Map<String, Object> actualizarNombreVisible(
+            @PathVariable UUID id,
+            @RequestBody Map<String, String> request,
+            HttpServletRequest httpRequest) {
+
+        EasyAuthIdentity identity = obtenerIdentidad(httpRequest);
+
+        String nombreVisible = request.get("nombreVisible");
+
+        return documentoClient.actualizarNombreVisible(
+                id,
+                nombreVisible,
+                identity);
+    }
+
+    // =========================================================
+    // DESVINCULAR DOCUMENTO
+    // =========================================================
+
+    @PatchMapping("/{id}/desvincular")
+    public Map<String, Object> desvincular(
+            @PathVariable UUID id,
+            HttpServletRequest request) {
+
+        EasyAuthIdentity identity = obtenerIdentidad(request);
+
+        return documentoClient.desvincular(id, identity);
     }
 
     // =========================================================
@@ -106,6 +153,7 @@ public class DocumentoController {
                         HttpStatus.UNAUTHORIZED,
                         "No se pudo obtener la identidad autenticada"));
     }
+
     // =========================================================
     // CONSULTAR DOCUMENTOS DE UN REQUISITO
     // =========================================================
