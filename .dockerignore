@@ -1,0 +1,11 @@
+﻿.git
+.github
+.vscode
+target
+desarrollo
+inspeccion
+*.jar
+*.bak
+*.log
+.env
+.env.*
